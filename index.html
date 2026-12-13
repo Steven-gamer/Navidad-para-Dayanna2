@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navidad para Dayanna ❤️</title>
+
+<!-- Librería para generar códigos QR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root {
+  --verde: #173d32;
+  --verde-claro: #285748;
+  --rojo: #8d3040;
+  --dorado: #d8b66c;
+  --crema: #fff8e9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  color: var(--crema);
+  text-align: center;
+  background:
+    radial-gradient(circle at top, #35634d, transparent 50%),
+    linear-gradient(145deg, #102b25, #192e29 65%, #351f27);
+  overflow-x: hidden;
+}
+
+header {
+  padding: 55px 20px 25px;
+}
+
+h1 {
+  color: var(--dorado);
+  font-size: clamp(2rem, 7vw, 3.6rem);
+  margin: 8px 0;
+}
+
+.subtitle {
+  font-size: 1.05rem;
+  color: #f6e8ca;
+  line-height: 1.6;
+}
+
+#countdown {
+  margin: 20px auto;
+  color: var(--dorado);
+  font-size: 1.1rem;
+}
+
+.calendar {
+  width: min(900px, 92%);
+  margin: 25px auto 65px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.day {
+  min-height: 125px;
+  border: 1px solid #d8b66c88;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #285748, #173d32);
+  color: var(--crema);
+  font-family: Georgia, serif;
+  cursor: pointer;
+  transition: .25s;
+  box-shadow: 0 7px 18px #0004;
+}
+
+.day:hover:not(:disabled) {
+  transform: translateY(-6px) scale(1.03);
+  border-color: var(--dorado);
+}
+
+.day .number {
+  display: block;
+  font-size: 2.2rem;
+  color: var(--dorado);
+  margin-bottom: 8px;
+}
+
+.day .status {
+  font-size: .85rem;
+}
+
+.day:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+  filter: grayscale(.5);
+}
+
+.day.final {
+  background: linear-gradient(145deg, #96394a, #602433);
+  grid-column: span 2;
+}
+
+#modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #000b;
+  padding: 18px;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+}
+
+#modal.show { display: flex; }
+
+.letter-card {
+  width: min(550px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--crema);
+  color: #392b25;
+  border-radius: 18px;
+  padding: 30px 24px;
+  box-shadow: 0 15px 50px #0008;
+  animation: appear .45s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.8) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.letter-card h2 {
+  color: #873748;
+  margin-top: 0;
+}
+
+.letter {
+  white-space: pre-wrap;
+  text-align: left;
+  line-height: 1.8;
+  font-size: 1.05rem;
+  margin: 25px 0;
+}
+
+.qr-area {
+  margin: 25px auto;
+  padding: 18px;
+  border-radius: 14px;
+  background: #f2e8d5;
+}
+
+#qrcode {
+  display: flex;
+  justify-content: center;
+  margin: 15px auto;
+  min-height: 130px;
+}
+
+#qrcode img, #qrcode canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.qr-caption {
+  font-size: .9rem;
+  color: #604c3e;
+}
+
+.close {
+  border: 0;
+  background: #873748;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 25px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+footer {
+  padding: 20px;
+  color: #e7d6b0;
+  font-size: .9rem;
+}
+
+.snow {
+  position: fixed;
+  top: -15px;
+  color: white;
+  pointer-events: none;
+  z-index: 2;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh); opacity: .2; }
+}
+
+@media (max-width: 600px) {
+  .calendar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+  }
+  .day { min-height: 110px; }
+  .day.final { grid-column: span 2; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="font-size:2.4rem">🎄 ✨ 🎁</div>
+  <h1>Una Navidad contigo</h1>
+  <p class="subtitle">
+    Para Dayanna, con todo mi amor.<br>
+    Siete días, siete cartas y siete sorpresas.
+  </p>
+  <div id="countdown"></div>
+</header>
+
+<main>
+  <section class="calendar" id="calendar"></section>
+</main>
+
+<div id="modal">
+  <article class="letter-card">
+    <h2 id="modal-title"></h2>
+    <p style="color:#a17b43">Una carta escrita especialmente para ti ❤️</p>
+
+    <div class="letter" id="letter-text"></div>
+
+    <div class="qr-area">
+      <strong>🎁 Tu sorpresa de hoy</strong>
+      <p class="qr-caption" id="gift-description"></p>
+      <div id="qrcode"></div>
+      <p class="qr-caption">Escanea este código con la cámara de tu celular.</p>
+    </div>
+
+    <button class="close" onclick="closeLetter()">Cerrar carta ❤️</button>
+  </article>
+</div>
+
+<footer>
+  Hecho con amor por Juanes ❤️ · Navidad 2026
+</footer>
+
+<script>
+// ======================================
+// 1. PERSONALIZA AQUÍ LAS SIETE CARTAS
+// ======================================
+
+const gifts = [
+  {
+    day: 19,
+    title: "Día 19 · Comienza nuestra Navidad",
+    letter: `Mi amor,
+
+Aquí escribe tu primera carta. Puedes contarle por qué quisiste preparar estos siete días, qué esperas que sienta al abrir cada sorpresa y cuánto significa para ti compartir esta Navidad con ella.
+
+Con amor,
+Juanes ❤️`,
+    description: "Un pequeño álbum de nuestros recuerdos.",
+    qr: "https://TU-ENLACE-DE-FOTOS"
+  },
+  {
+    day: 20,
+    title: "Día 20 · Una canción para ti",
+    letter: `Mi niña,
+
+Escribe aquí por qué elegiste esta canción, qué te recuerda de ella o qué parte de su historia te hace pensar en ustedes.
+
+Te quiero ❤️`,
+    description: "Una canción que me recuerda a ti.",
+    qr: "https://TU-ENLACE-DE-LA-CANCION"
+  },
+  {
+    day: 21,
+    title: "Día 21 · Quiero que veas esto",
+    letter: `Amor,
+
+Hoy quería que pudieras verme y escucharme, aunque estemos lejos. Escribe aquí lo que quieras decirle antes de que vea el video.
+
+Con cariño,
+Juanes`,
+    description: "Un video grabado especialmente para ti.",
+    qr: "https://TU-ENLACE-DEL-VIDEO"
+  },
+  {
+    day: 22,
+    title: "Día 22 · Un caprichito para ti",
+    letter: `Mi vida,
+
+Hoy tienes un pequeño vale para consentirte. Escribe aquí las condiciones del regalo y recuérdale que puede reclamarlo contigo.
+
+Vale por un producto de maquillaje 💄`,
+    description: "Vale canjeable por un producto de maquillaje.",
+    qr: "VALE DE REGALO: Un producto de maquillaje elegido por ti. Canjeable con Juanes. ❤️"
+  },
+  {
+    day: 23,
+    title: "Día 23 · Algo dulce",
+    letter: `Mi amor,
+
+Hay cosas que saben mejor cuando se hacen con cariño. Hoy te regalo algo que prepararé con mis propias manos.
+
+Escribe aquí qué postre le vas a preparar y cuándo podrá reclamarlo.`,
+    description: "Vale por un postre hecho por mí. 🍰",
+    qr: "VALE DE REGALO: Un postre hecho por Juanes, preparado especialmente para ti. ❤️"
+  },
+  {
+    day: 24,
+    title: "Día 24 · Un pedacito de mí",
+    letter: `Mi niña,
+
+Hoy quiero regalarte algo hecho por mí. No tiene que ser perfecto, porque lo importante es que lo hice pensando en ti.
+
+Escribe aquí qué representa tu dibujo y por qué lo elegiste.`,
+    description: "Un dibujo hecho especialmente para ti. 🎨",
+    qr: "https://TU-ENLACE-DEL-DIBUJO"
+  },
+  {
+    day: 25,
+    title: "Día 25 · Feliz Navidad, mi amor",
+    letter: `Mi Dayanna,
+
+Llegamos al último día de este pequeño calendario. Ojalá cada carta y cada sorpresa te hayan recordado cuánto te quiero.
+
+Esta Navidad quería darte algo más que regalos: quería regalarte un pedacito de mí, de mis recuerdos y de todo lo que sueño vivir contigo.
+
+Gracias por ser parte de mi vida. Feliz Navidad, mi amor.
+
+Con todo mi cariño,
+Juanes ❤️`,
+    description: "Nuestra próxima aventura: una cita sorpresa preparada por mí. ❤️",
+    qr: "https://TU-ENLACE-DEL-VIDEO-FINAL"
+  }
+];
+
+// ======================================
+// 2. FECHA COLOMBIANA Y DESBLOQUEO
+// ======================================
+
+const YEAR = 2026;
+
+function getBogotaDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const date = {};
+  parts.forEach(p => date[p.type] = p.value);
+
+  return `${date.year}-${date.month}-${date.day}`;
+}
+
+function isUnlocked(day) {
+  const today = getBogotaDate();
+  const unlockDate = `${YEAR}-12-${String(day).padStart(2, "0")}`;
+  return today >= unlockDate;
+}
+
+// ======================================
+// 3. CREAR LAS SIETE CASILLAS
+// ======================================
+
+const calendar = document.getElementById("calendar");
+
+gifts.forEach(gift => {
+  const button = document.createElement("button");
+  const unlocked = isUnlocked(gift.day);
+
+  button.className = "day" + (gift.day === 25 ? " final" : "");
+  button.disabled = !unlocked;
+
+  button.innerHTML = `
+    <span class="number">${gift.day === 25 ? "🎄" : gift.day}</span>
+    <span class="status">${unlocked ? "🎁 Abrir sorpresa" : "🔒 Próximamente"}</span>
+  `;
+
+  if (unlocked) {
+    button.addEventListener("click", () => openLetter(gift));
+  }
+
+  calendar.appendChild(button);
+});
+
+// ======================================
+// 4. ABRIR CARTA Y GENERAR EL QR
+// ======================================
+
+function openLetter(gift) {
+  document.getElementById("modal-title").textContent = gift.title;
+  document.getElementById("letter-text").textContent = gift.letter;
+  document.getElementById("gift-description").textContent = gift.description;
+
+  const qrContainer = document.getElementById("qrcode");
+  qrContainer.innerHTML = "";
+
+  document.getElementById("modal").classList.add("show");
+
+  if (typeof QRCode !== "undefined") {
+    new QRCode(qrContainer, {
+      text: gift.qr,
+      width: 180,
+      height: 180,
+      colorDark: "#173d32",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } else {
+    qrContainer.textContent = "No se pudo cargar el generador de QR. Revisa tu conexión.";
+  }
+}
+
+function closeLetter() {
+  document.getElementById("modal").classList.remove("show");
+}
+
+// Cerrar al pulsar fuera de la carta
+document.getElementById("modal").addEventListener("click", event => {
+  if (event.target.id === "modal") closeLetter();
+});
+
+// ======================================
+// 5. CONTADOR
+// ======================================
+
+function updateCountdown() {
+  const today = getBogotaDate();
+  const start = `${YEAR}-12-19`;
+  const end = `${YEAR}-12-25`;
+  const display = document.getElementById("countdown");
+
+  if (today < start) {
+    display.textContent = "Faltan " +
+      Math.ceil((new Date(start + "T00:00:00-05:00") - new Date()) / 86400000) +
+      " días para comenzar ❤️";
+  } else if (today <= end) {
+    display.textContent = "Nuestra Navidad está en marcha ❤️";
+  } else {
+    display.textContent = "Siete días de recuerdos para siempre ❤️";
+  }
+}
+
+updateCountdown();
+
+// ======================================
+// 6. NIEVE NAVIDEÑA
+// ======================================
+
+function createSnow() {
+  const snow = document.createElement("div");
+  snow.className = "snow";
+  snow.textContent = "❄";
+
+  snow.style.left = Math.random() * 100 + "vw";
+  snow.style.fontSize = (10 + Math.random() * 17) + "px";
+  snow.style.animationDuration = (5 + Math.random() * 6) + "s";
+
+  document.body.appendChild(snow);
+
+  setTimeout(() => snow.remove(), 11000);
+}
+
+setInterval(createSnow, 450);
+</script>
+
+</body>
+</html>
